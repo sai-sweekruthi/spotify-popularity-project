@@ -35,9 +35,31 @@ We ran permutation tests (1,000 shuffles each) on our sample to see what the mis
 
 ## Hypothesis Testing
 
+**Null Hypothesis:** There is no correlation between danceability and popularity among tracks in our six genres (classical, hip-hop, metal, ambient, reggae, country).
+**Alternate Hypothesis:** There is a nonzero correlation between danceability and popularity among tracks in our six genres.
+**Test Statistic:** Pearson Correlation Coefficient
+**Significance Level:** 0.05
+**Resulting P-Value:** --
+**Conclusion:** --
+
 ## Framing a Prediction Problem
 
+
+
 ## Baseline Model
+
+We used logistic regression in a single sklearn pipeline. The model predicts whether a track has popularity greater than or equal to 70 (1) or not (0). It uses class_weight='balanced' due to the fact that only 10% of tracks are popular, so the model pays more attention to the rare popular tracks. We split the data 80/20 into training and testing sets, stratified on the target so both sets have the same share of popular tracks.
+
+There are 4 features total:
+- Quantitative (2): danceability and energy (left as is)
+- Ordinal (0): None
+- Nominal (2): track_genre and explicit
+
+One-hot encoding was used on track_genre and explicit. This turns each category into its own 0/1 column so it's easy for the model to use. We performed the encoding inside the pipeline. The quantitative columns listed above were left as is. We also set handle_unknown='ignore', so that the model wouldn't crash if it's exposed to a new category that it didn't recognize from training.
+
+On the test set, our model got an F1 score of 0.274 and its precision was 0.164. Its recall was 0.830 and its accuracy was 0.559. On the training set, the F1 score was 0.272, which is very similar. This shows that the model works similarly well on the new data as on the training data, so it's not overfitting.
+
+However, we do not think our baseline model is working well. Its precision is very low, being 0.164. This means only about ⅙ of the tracks it labels as popular are actually popular. Its recall is high, being 0.830, but that's only because the model calls many songs popular, making a lot of incorrect guesses. Its accuracy is also so low for some reason (0.559). A model that always guessed "not popular" would be right about 90% of the time, so we used F1 instead of accuracy. The model is most likely performing badly because it only has 4 features, and logistic regression is only efficient when learning simple patterns.
 
 ## Final Model
 
