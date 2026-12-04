@@ -100,3 +100,22 @@ To see where the improvement came from (adding new features or changing the algo
 
 
 ## Fairness Analysis
+
+**Group X:** high-danceability tracks (danceability at or above the test-set median) 
+**Group Y:** low-danceability tracks (below the median)
+
+**Evaluation metric:** precision on the popular class, meaning how often a track the model flags as popular really is popular. 
+
+**Null hypothesis:** The model is fair. Its precision for high- and low-danceability tracks is the same, and any difference is due to random chance.
+
+**Alternative hypothesis:** The model is unfair. Its precision differs between high- and low-danceability tracks.
+
+**Test statistic:** precision (high danceability) minus precision (low danceability), computed with a permutation test of 5,000 shuffles of the group labels. 
+
+**Significance level:** 0.05 (two-sided)
+
+**Result:** Precision was 0.272 for high-danceability tracks (147 flagged) and 0.200 for low-danceability tracks (105 flagged), an observed difference of 0.072. 
+**Resulting p-value:** 0.171
+
+**Conclusion:** Our p-value is above the significance level (0.171 > 0.05) so we fail to reject the null hypothesis. The model was a little more precise for high-danceability tracks, but a gap this size can easily be due to chance. This means there's no evidence that the model treats the 2 groups different.
+
