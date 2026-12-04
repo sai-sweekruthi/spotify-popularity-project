@@ -44,6 +44,17 @@ We ran permutation tests (1,000 shuffles each) on our sample to see what the mis
 
 ## Framing a Prediction Problem
 
+**Prediction problem:** Can we predict whether a track will be popular on Spotify from its audio features and metadata?
+
+**Type:** Binary Classification 
+
+**Response Variable:** `high_popularity`
+This returns 1 if a track's Spotify popularity score is at least 70 and 0 otherwise. We chose this variable because it continues the theme of our project. In Hypothesis Testing, we found that danceability has a very weak relationship with popularity, so now we’ve decided to explore how to predict popularity by exploring more features. We chose binary classification for easier distinction of ‘popular’ and ‘not popular’ tracks. The value 70 was chosen since it gives enough popular tracks to evaluate on.
+
+**Evaluation metric:** F1 score on the popular class
+We chose this metric because it combines precision and recall. It checks how often the model is right when it identifies a track as popular and how many actual popular tracks it detects. We didn’t choose accuracy because the results would be misleading. Due to only 10% of our dataset’s tracks being popular, a model that predicted “not popular” for every track would be right 90% of the time while not finding popular tracks at all.
+
+**Time of prediction:** In this case, we are predicting a track’s popularity at the time it was released. This means we would know all the audio features (like danceability, energy, tempo, etc.) and metadata that is fixed at release (like whether the track is explicit and number of artists). 
 
 
 ## Baseline Model
