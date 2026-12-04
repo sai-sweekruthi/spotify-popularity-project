@@ -63,4 +63,40 @@ However, we do not think our baseline model is working well. Its precision is ve
 
 ## Final Model
 
+### Features We Added
+- **`release_year`:** We believe popularity is also based on recency. Newer songs tend to have more recent listening so we decided to add a feature that represents that. We parsed from 'release_date' to get the year by taking the first four characters as the year.
+- **`n_artists`:** This feature counts the number of artists. We counted names in 'artists' which were separated by semicolons. Since collaborations combine audiences of several artists, we believe they would reach more listeners and therefore be more likely to become popular.
+- **`tempo` with a missing-value indicator:** Our missingness analysis showed that `tempo` is missing mostly for ambient and classical tracks. We filled the gaps with the median so the model can run, and added a 0/1 column marking which tracks were filled. That way the model can use the pattern of missingness as a signal instead of losing it.
+- **Additional audio features:** (`loudness`, `speechiness`, `acousticness`, `instrumentalness`, `liveness`, `valence`, `duration_ms`) These features were not used by the baseline so we decided to incorporate them this time. Since each of them describes a different aspect of how a track sounds, we believed that together they could give the model more valuable information to separate popular from unpopular tracks than danceability and energy alone.
+
+### Model and Hyperparameter Selection
+
+**Algorithm:** RandomForestClassifier
+We used 300 trees inside a single sklearn Pipeline with all preprocessing.Because only about 10% of tracks are popular, we weighted popular tracks more heavily during training so the model doesn't just predict "not popular" for everything.
+We chose this algorithm because the baseline's main weakness was that logistic regression gives each feature one fixed weight for every track. Our EDA showed that the danceability and popularity relationship changes direction by genre. A Random Forest Classifier can learn such relationship changes by genre unlike logistic regression. 
+
+**Hyperparameters tuned:**
+- `max_depth` (options 4, 8, 12, None) - limits how complex each tree can get in order to control overfitting.
+- `min_samples_leaf` (options 1, 5, 10, 20) - requires several tracks in each leaf, thus smoothing predictions on noisy data.
+
+**Method for Selecting Hyperparameters:** `GridSearchCV` with 5-fold cross-validation on the training set only, scored by F1 on the popular class
+The best combination was `max_depth = 12` and `min_samples_leaf = 20`, with a cross-validated F1 of 0.321.
+
+**Choosing the overall model:** We also trained a logistic regression with the same new features, tuned over its regularization strength `C` (best `C = 10`, cross-validated F1 = 0.276). We picked the final model by cross-validated F1, which favored the random forest (0.321 vs. 0.276).
+
+### Performance Compared to the Baseline
+
+All numbers below are on the same held-out test set.
+
+| Model | Accuracy | Precision | Recall | F1 |
+|---|---|---|---|---|
+| Baseline: Logistic Regression (4 features) | 0.559 | 0.164 | 0.830 | 0.274 |
+| Logistic Regression + new features | 0.559 | 0.162 | 0.812 | 0.270 |
+| **Final: Random Forest + new features** | **0.783** | **0.242** | **0.545** | **0.335** |
+
+Our final model improves on the baseline's F1 (0.335 vs. 0.274) and precision (0.242 vs. 0.164). Also, its recall is lower (0.545 vs. 0.830) meaning it detects less of the popular tracks but a greater portion of the tracks it detects are actually popular. Accuracy rose for the same reason.
+
+To see where the improvement came from (adding new features or changing the algorithm), we separated the changes. Adding the new features to logistic regression did not help (F1 0.274 → 0.270), so a linear model could not use them. For the random forest, we compared a forest on the baseline's four features to a forest on all features, using the same hyperparameters and the same repeated 5-fold cross-validation on the training set. The new features raised mean cross-validated F1 from 0.299 to 0.323 and the full-feature forest did better in 12 of 15 folds. Both forests used the hyperparameters tuned for the full feature set, which may slightly favor it, so we treat this comparison as supporting evidence. This means that the two changes made an impact: the forest captured nonlinear and genre-specific patterns that logistic regression couldn't and it benefited from the new features.
+
+
 ## Fairness Analysis
