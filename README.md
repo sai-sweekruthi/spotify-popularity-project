@@ -11,7 +11,7 @@ Our dataset contains audio and metadata features for 114,000 tracks across 114 g
 
 Although danceability is often seen as the key to a hit song, we test whether its relationship to popularity is actually true. Following this, we explore how well audio features can be the key to a popular song. 
 
-**Number of rows:** -- in our six-genre sample after data cleaning
+**Number of rows:** 5571 in our six-genre sample after data cleaning
 
 **Relevant columns:**
 - 'popularity': Spotify's popularity score (1-100)
@@ -39,8 +39,8 @@ We ran permutation tests (1,000 shuffles each) on our sample to see what the mis
 **Alternate Hypothesis:** There is a nonzero correlation between danceability and popularity among tracks in our six genres.
 **Test Statistic:** Pearson Correlation Coefficient
 **Significance Level:** 0.05
-**Resulting P-Value:** --
-**Conclusion:** --
+**Resulting P-Value:** 0.0939
+**Conclusion:** Since our p-value is greater than the significance level (0.0939 > 0.05), we fail to reject the null hypothesis.
 
 ## Framing a Prediction Problem
 
