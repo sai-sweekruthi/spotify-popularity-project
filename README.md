@@ -29,6 +29,14 @@ Next, we checked the ranges of our variables. Danceability was always between 0 
 
 We then selected six genres (classical, metal, hip-hop, ambient, reggae, and country), giving us 6,000 rows. Since a track can belong to multiple genres, the same track can appear more than once. We removed the 175 tracks that appeared in multiple selected genres and 79 repeated rows within the same genre, leaving 5,571 unique tracks. This ensured that each track was counted only once and prevented the same track from appearing in both our training and test sets later.
 
+| artists | track_name | track_genre | danceability | popularity |
+| --- | --- | --- | --- | --- |
+| Cigarettes After Sex | K. | ambient | 0.454 | 78 |
+| Cigarettes After Sex | Kiss It Off Me | ambient | 0.521 | 63 |
+| Cigarettes After Sex | Apocalypse | ambient | 0.37 | 84 |
+| Cigarettes After Sex | Cry | ambient | 0.406 | 76 |
+| Cigarettes After Sex | Sweet | ambient | 0.45 | 75 |
+
 **Univariate Analysis**
 
 <iframe
@@ -67,6 +75,15 @@ The relationship between danceability and popularity varies by genre. For reggae
 The table shows the average popularity of each genre across different danceability ranges. A blank cell means there are no tracks in that group.
 
 When we look at all tracks together, popularity does not change much as danceability increases. However, when we look at each genre separately, we see noticeable differences. For example, the average popularity of hip-hop decreases from 62.4 to 32.5, while classical increases from 5.7 to 25.2. This shows us that genre plays an important role in the relationship between danceability and popularity.
+
+| track_genre | 0–0.2 | 0.2–0.4 | 0.4–0.6 | 0.6–0.8 | 0.8–1.0 |
+| --- | --- | --- | --- | --- | --- |
+| ambient | 39.4 | 48.4 | 48 | 35.4 | 56.7 |
+| classical | 5.7 | 11.7 | 14.5 | 25.2 | |
+| country | 48 | 14 | 17.8 | 16.6 | 24.8 |
+| hip-hop | | 62.4 | 52.5 | 46.1 | 32.5 |
+| metal | 44.9 | 40.8 | 45.2 | 43.7 | 40 |
+| reggae | | 48.1 | 33.2 | 22.5 | 21 |
 
 ## Assessment of Missingness
 
