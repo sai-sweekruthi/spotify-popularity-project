@@ -21,6 +21,30 @@ Although danceability is often seen as the key to a hit song, we test whether it
 
 ## Data Cleaning and Exploratory Data Analysis
 
+**Data Cleaning**
+
+We started with 114,000 tracks and 22 columns. Each row represents one track listed under one genre. First, we checked for duplicate rows and found none. The only missing values were in tempo (22,114 rows), and one row was missing its artist, track name, and album. We kept the missing tempo values because we explore why they are missing in the next section.
+
+Next, we checked the ranges of our variables. Danceability was always between 0 and 1, and popularity was always between 0 and 100. Since all values were within the expected ranges, we did not need to remove any rows. We also dropped 'Unnamed: 0' because it was an unnecessary index column.
+
+We then selected six genres (classical, metal, hip-hop, ambient, reggae, and country), giving us 6,000 rows. Since a track can belong to multiple genres, the same track can appear more than once. We removed the 175 tracks that appeared in multiple selected genres and 79 repeated rows within the same genre, leaving 5,571 unique tracks. This ensured that each track was counted only once and prevented the same track from appearing in both our training and test sets later.
+
+**Univariate Analysis**
+
+Danceability has a roughly bell-shaped distribution centered around 0.54, with most tracks having a danceability score between 0.4 and 0.7.
+
+Popularity has a very skewed distribution. About 31% of tracks have a popularity score of 0, while only about 10% have a score of 70 or higher.
+
+**Bivariate Analysis**
+
+The relationship between danceability and popularity varies by genre. For reggae and hip-hop, popularity decreases as danceability increases. For classical, country, and metal, popularity increases slightly, while ambient shows almost no change. When all genres are combined, these different trends cancel each other out.
+
+**Interesting Aggregates**
+
+The table shows the average popularity of each genre across different danceability ranges. A blank cell means there are no tracks in that group.
+
+When we look at all tracks together, popularity does not change much as danceability increases. However, when we look at each genre separately, we see noticeable differences. For example, the average popularity of hip-hop decreases from 62.4 to 32.5, while classical increases from 5.7 to 25.2. This shows us that genre plays an important role in the relationship between danceability and popularity.
+
 ## Assessment of Missingness
 
 ### NMAR Analysis
@@ -29,8 +53,6 @@ The only column with a significant amount of missing values is 'tempo'. We belie
 ### Missingness Dependency 
 
 We ran permutation tests (1,000 shuffles each) on our sample to see what the missingness of `tempo` depends on. We used the difference in means as the test statistic for numeric columns and the total variation distance (TVD) for categorical columns, with a significance level of 0.05.
-
-
 
 
 ## Hypothesis Testing
