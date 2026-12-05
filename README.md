@@ -19,6 +19,7 @@ Although danceability is often seen as the key to a hit song, we test whether it
 - 'track_genre': genre of track
 - 'tempo': estimated beats per minute
 
+
 ## Data Cleaning and Exploratory Data Analysis
 
 **Data Cleaning**
@@ -87,10 +88,10 @@ When we look at all tracks together, popularity does not change much as danceabi
 
 ## Assessment of Missingness
 
-### NMAR Analysis
+**NMAR Analysis**
 The only column with a significant amount of missing values is 'tempo'. We believe 'tempo' may be NMAR (not missing at random). Spotify estimates tempo using an algorithm to detect beats so tracks with no proper detectable beat (like classical music) won't have a proper tempo reading. Due to this, whether tempo is recorded depends on the tempo value itself, thus making it NMAR. Additional data that could make the missingness MAR would be a measure of rhythmic strength for each track. This additional column would explain the missingness in the tempo column, thus making it MAR. 
 
-### Missingness Dependency 
+**Missingness Dependency**
 
 We ran permutation tests (1,000 shuffles each) on our sample to see what the missingness of `tempo` depends on. We used the difference in means as the test statistic for numeric columns and the total variation distance (TVD) for categorical columns, with a significance level of 0.05.
 
@@ -98,11 +99,17 @@ We ran permutation tests (1,000 shuffles each) on our sample to see what the mis
 ## Hypothesis Testing
 
 **Null Hypothesis:** There is no correlation between danceability and popularity among tracks in our six genres (classical, hip-hop, metal, ambient, reggae, country).
+
 **Alternate Hypothesis:** There is a nonzero correlation between danceability and popularity among tracks in our six genres.
+
 **Test Statistic:** Pearson Correlation Coefficient
+
 **Significance Level:** 0.05
+
 **Resulting P-Value:** 0.0939
+
 **Conclusion:** Since our p-value is greater than the significance level (0.0939 > 0.05), we fail to reject the null hypothesis.
+
 
 ## Framing a Prediction Problem
 
@@ -134,15 +141,16 @@ On the test set, our model got an F1 score of 0.274 and its precision was 0.164.
 
 However, we do not think our baseline model is working well. Its precision is very low, being 0.164. This means only about ⅙ of the tracks it labels as popular are actually popular. Its recall is high, being 0.830, but that's only because the model calls many songs popular, making a lot of incorrect guesses. Its accuracy is also low (0.559) because class_weight='balanced' causes the model to flag many tracks as popular, meaning it misclassifies many of the unpopular tracks. A model that always guessed "not popular" would be right about 90% of the time, so we used F1 instead of accuracy. The model is most likely performing badly because it only has 4 features, and logistic regression can only learn linear patterns, not patterns where a feature behaves differently across genres.
 
+
 ## Final Model
 
-### Features We Added
+**Features We Added**
 - **`release_year`:** We believe popularity is also based on recency. Newer songs tend to have more recent listening so we decided to add a feature that represents that. We parsed from 'release_date' to get the year by taking the first four characters as the year.
 - **`n_artists`:** This feature counts the number of artists. We counted names in 'artists' which were separated by semicolons. Since collaborations combine audiences of several artists, we believe they would reach more listeners and therefore be more likely to become popular.
 - **`tempo` with a missing-value indicator:** Our missingness analysis showed that `tempo` is missing mostly for ambient and classical tracks. We filled the gaps with the median so the model can run, and added a 0/1 column marking which tracks were filled. That way the model can use the pattern of missingness as a signal instead of losing it.
 - **Additional audio features:** (`loudness`, `speechiness`, `acousticness`, `instrumentalness`, `liveness`, `valence`, `duration_ms`) These features were not used by the baseline so we decided to incorporate them this time. Since each of them describes a different aspect of how a track sounds, we believed that together they could give the model more valuable information to separate popular from unpopular tracks than danceability and energy alone.
 
-### Model and Hyperparameter Selection
+**Model and Hyperparameter Selection**
 
 **Algorithm:** RandomForestClassifier
 We used 300 trees inside a single sklearn Pipeline with all preprocessing.Because only about 10% of tracks are popular, we weighted popular tracks more heavily during training so the model doesn't just predict "not popular" for everything.
@@ -157,7 +165,7 @@ The best combination was `max_depth = 12` and `min_samples_leaf = 20`, with a cr
 
 **Choosing the overall model:** We also trained a logistic regression with the same new features, tuned over its regularization strength `C` (best `C = 10`, cross-validated F1 = 0.276). We picked the final model by cross-validated F1, which favored the random forest (0.321 vs. 0.276).
 
-### Performance Compared to the Baseline
+**Performance Compared to the Baseline**
 
 All numbers below are on the same held-out test set.
 
@@ -170,7 +178,6 @@ All numbers below are on the same held-out test set.
 Our final model improves on the baseline's F1 (0.341 vs. 0.274) and precision (0.246 vs. 0.164). Also, its recall is lower (0.554 vs. 0.830) meaning it detects less of the popular tracks but a greater portion of the tracks it detects are actually popular. Accuracy rose for the same reason.
 
 To see where the improvement came from (adding new features or changing the algorithm), we separated the changes. Adding the new features to logistic regression did not help (F1 0.274 → 0.270), so a linear model could not use them. For the random forest, we compared a forest on the baseline's four features to a forest on all features, using the same hyperparameters and the same repeated 5-fold cross-validation on the training set. The new features raised mean cross-validated F1 from 0.298 to 0.323 and the full-feature forest did better in 12 of 15 folds. Both forests used the hyperparameters tuned for the full feature set, which may slightly favor it, so we treat this comparison as supporting evidence. This means that the two changes made an impact: the forest captured nonlinear and genre-specific patterns that logistic regression couldn't and it benefited from the new features.
-
 
 ## Fairness Analysis
 
@@ -188,6 +195,7 @@ To see where the improvement came from (adding new features or changing the algo
 **Significance level:** 0.05 (two-sided)
 
 **Result:** Precision was 0.275 for high-danceability tracks and 0.204 for low-danceability tracks, an observed difference of 0.0713. 
+
 **Resulting p-value:** 0.1876
 
 **Conclusion:** Our p-value is above the significance level (0.1876 > 0.05) so we fail to reject the null hypothesis. The model was a little more precise for high-danceability tracks, but a gap this size can easily be due to chance. This means there's no evidence that the model treats the 2 groups different.
