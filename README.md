@@ -31,18 +31,33 @@ We then selected six genres (classical, metal, hip-hop, ambient, reggae, and cou
 
 **Univariate Analysis**
 
-<iframe src="assets/danceability-hist.html" width="800" height="600" frameborder="0"></iframe>
+<iframe
+  src="assets/danceability-hist.html"
+  width="800"
+  height="600"
+  frameborder="0"
+></iframe>
 
 Danceability has a roughly bell-shaped distribution centered around 0.54, with most tracks having a danceability score between 0.4 and 0.7.
 
-<iframe src="assets/popularity-hist.html" width="800" height="600" frameborder="0"></iframe>
+<iframe
+  src="assets/popularity-hist.html"
+  width="800"
+  height="600"
+  frameborder="0"
+></iframe>
 
 Popularity has a very skewed distribution. About 31% of tracks have a popularity score of 0, while only about 10% have a score of 70 or higher.
 
 
 **Bivariate Analysis**
 
-<iframe src="assets/danceability-popularity-genre.html" width="800" height="600" frameborder="0"></iframe>
+<iframe
+  src="assets/danceability-popularity-genre.html"
+  width="800"
+  height="600"
+  frameborder="0"
+></iframe>
 
 The relationship between danceability and popularity varies by genre. For reggae and hip-hop, popularity decreases as danceability increases. For classical, country, and metal, popularity increases slightly, while ambient shows almost no change. When all genres are combined, these different trends cancel each other out.
 
