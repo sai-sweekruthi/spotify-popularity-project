@@ -165,11 +165,11 @@ All numbers below are on the same held-out test set.
 |---|---|---|---|---|
 | Baseline: Logistic Regression (4 features) | 0.559 | 0.164 | 0.830 | 0.274 |
 | Logistic Regression + new features | 0.559 | 0.162 | 0.812 | 0.270 |
-| **Final: Random Forest + new features** | **0.783** | **0.242** | **0.545** | **0.335** |
+| **Final: Random Forest + new features** | **0.785** | **0.246** | **0.554** | **0.341** |
 
-Our final model improves on the baseline's F1 (0.335 vs. 0.274) and precision (0.242 vs. 0.164). Also, its recall is lower (0.545 vs. 0.830) meaning it detects less of the popular tracks but a greater portion of the tracks it detects are actually popular. Accuracy rose for the same reason.
+Our final model improves on the baseline's F1 (0.341 vs. 0.274) and precision (0.246 vs. 0.164). Also, its recall is lower (0.554 vs. 0.830) meaning it detects less of the popular tracks but a greater portion of the tracks it detects are actually popular. Accuracy rose for the same reason.
 
-To see where the improvement came from (adding new features or changing the algorithm), we separated the changes. Adding the new features to logistic regression did not help (F1 0.274 → 0.270), so a linear model could not use them. For the random forest, we compared a forest on the baseline's four features to a forest on all features, using the same hyperparameters and the same repeated 5-fold cross-validation on the training set. The new features raised mean cross-validated F1 from 0.299 to 0.323 and the full-feature forest did better in 12 of 15 folds. Both forests used the hyperparameters tuned for the full feature set, which may slightly favor it, so we treat this comparison as supporting evidence. This means that the two changes made an impact: the forest captured nonlinear and genre-specific patterns that logistic regression couldn't and it benefited from the new features.
+To see where the improvement came from (adding new features or changing the algorithm), we separated the changes. Adding the new features to logistic regression did not help (F1 0.274 → 0.270), so a linear model could not use them. For the random forest, we compared a forest on the baseline's four features to a forest on all features, using the same hyperparameters and the same repeated 5-fold cross-validation on the training set. The new features raised mean cross-validated F1 from 0.298 to 0.323 and the full-feature forest did better in 12 of 15 folds. Both forests used the hyperparameters tuned for the full feature set, which may slightly favor it, so we treat this comparison as supporting evidence. This means that the two changes made an impact: the forest captured nonlinear and genre-specific patterns that logistic regression couldn't and it benefited from the new features.
 
 
 ## Fairness Analysis
@@ -187,8 +187,8 @@ To see where the improvement came from (adding new features or changing the algo
 
 **Significance level:** 0.05 (two-sided)
 
-**Result:** Precision was 0.272 for high-danceability tracks (147 flagged) and 0.200 for low-danceability tracks (105 flagged), an observed difference of 0.072. 
-**Resulting p-value:** 0.171
+**Result:** Precision was 0.275 for high-danceability tracks and 0.204 for low-danceability tracks, an observed difference of 0.0713. 
+**Resulting p-value:** 0.1876
 
-**Conclusion:** Our p-value is above the significance level (0.171 > 0.05) so we fail to reject the null hypothesis. The model was a little more precise for high-danceability tracks, but a gap this size can easily be due to chance. This means there's no evidence that the model treats the 2 groups different.
+**Conclusion:** Our p-value is above the significance level (0.1876 > 0.05) so we fail to reject the null hypothesis. The model was a little more precise for high-danceability tracks, but a gap this size can easily be due to chance. This means there's no evidence that the model treats the 2 groups different.
 
